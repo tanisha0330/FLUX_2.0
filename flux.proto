@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package flux;
+
+// The Heartbeat Request message sent by Worker
+message HeartbeatRequest {
+  string worker_id = 1;
+  int64 timestamp = 2; // e.g., Unix Epoch time
+}
+
+// The generic Heartbeat Response message
+message HeartbeatResponse {
+  bool acknowledged = 1;
+}
+
+// A Task message representation
+message Task {
+  string task_id = 1;
+  string command_string = 2;
+  int32 priority = 3;
+}
+
+// Master service definition
+service FluxMaster {
+  // A simple Unary RPC for sending heartbeats
+  rpc SendHeartbeat (HeartbeatRequest) returns (HeartbeatResponse);
+}

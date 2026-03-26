@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  # The central gRPC Master routing task and SQLite logic
+  flux-master:
+    build: .
+    container_name: flux-master
+    command: ["./build/master_grpc"]
+    ports:
+      - "8081:8081" # The gRPC bounds for Workers
+      - "3000:3000" # The React front-end WebSocket data stream
+    networks:
+      - flux-net
+
+  # The connected Fleet Workers
+  flux-worker-1:
+    build: .
+    container_name: flux-worker-1
+    command: ["./build/worker_grpc"]
+    environment:
+      # Inject Docker Network routing and unique IDs
+      - MASTER_HOST=flux-master:8081
+      - WORKER_ID=alpha-worker-[1]
+    depends_on:
+      - flux-master
+    networks:
+      - flux-net
+
+  flux-worker-2:
+    build: .
+    container_name: flux-worker-2
+    command: ["./build/worker_grpc"]
+    environment:
+      - MASTER_HOST=flux-master:8081
+      - WORKER_ID=beta-worker-[2]
+    depends_on:
+      - flux-master
+    networks:
+      - flux-net
+
+  flux-worker-3:
+    build: .
+    container_name: flux-worker-3
+    command: ["./build/worker_grpc"]
+    environment:
+      - MASTER_HOST=flux-master:8081
+      - WORKER_ID=gamma-worker-[3]
+    depends_on:
+      - flux-master
+    networks:
+      - flux-net
+
+networks:
+  # We construct a private bridge network so the containers securely resolve "flux-master" hostname!
+  flux-net:
+    driver: bridge

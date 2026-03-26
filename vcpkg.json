@@ -1,0 +1,12 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
+  "name": "flux2-grpc",
+  "version": "0.1.0",
+  "dependencies": [
+    "grpc",
+    "protobuf",
+    "sqlite3",
+    "crow",
+    "nlohmann-json"
+  ]
+}
